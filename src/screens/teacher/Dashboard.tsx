@@ -1,7 +1,7 @@
 // Teacher dashboard (laptop or projector layout, Tip Out! look).
 // Everything shown here is worked out on this device from saved results.
 import {
-  ChevronLeft, ClipboardCheck, Download, FileText, MonitorPlay, Play, Plus, Printer, Sparkles, Trash2, UserPlus, Users, X,
+  ChevronLeft, ClipboardCheck, Download, FileText, Lock, MonitorPlay, Play, Plus, Printer, Sparkles, Trash2, UserPlus, Users, X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -15,6 +15,8 @@ import { latestTest, useSchool, type Pupil, type TestKind } from '../../lib/scho
 import { HELP_THRESHOLD, pct, points } from '../../lib/stats'
 import { useClassSummary } from '../../lib/useClassSummary'
 import { BackupPanel } from './BackupPanel'
+import { PinSettings } from './PinSettings'
+import { useTeacherLock } from '../../lib/teacherLock'
 
 /** The first pupil in the class who has not done this test yet (or the first pupil). */
 export function nextPupilFor(kind: TestKind, pupils: Pupil[], tests: ReturnType<typeof useSchool>['school']['tests'], after?: string) {
@@ -45,6 +47,7 @@ function Sidebar({ classId }: { classId?: string }) {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [confirmClear, setConfirmClear] = useState(false)
+  const { lock, hasPin } = useTeacherLock()
 
   function add() {
     if (!name.trim()) return
@@ -62,9 +65,15 @@ function Sidebar({ classId }: { classId?: string }) {
           <p className="text-sm text-teal-pale">Teacher dashboard</p>
         </div>
       </div>
-      <Link to="/" className="flex h-11 items-center gap-1 rounded-xl bg-teal-mid px-3 font-bold text-white no-underline">
-        <ChevronLeft size={20} aria-hidden="true" /> Back to pupil app
+      <Link
+        to="/"
+        onClick={lock}
+        className={`flex h-11 items-center gap-1.5 rounded-xl px-3 font-bold no-underline ${hasPin ? 'bg-kite text-[#2E1A00]' : 'bg-teal-mid text-white'}`}
+      >
+        {hasPin ? <Lock size={18} aria-hidden="true" /> : <ChevronLeft size={20} aria-hidden="true" />}
+        {hasPin ? 'Lock and go to pupil app' : 'Back to pupil app'}
       </Link>
+      <PinSettings />
 
       <nav aria-label="Classes">
         <p className="mb-1 text-xs font-extrabold tracking-wide text-teal-pale">CLASSES</p>
@@ -191,6 +200,7 @@ function Stat({ label, value, note, tone = 'ink' }: { label: string; value: stri
 
 function ClassView({ classId }: { classId: string }) {
   const { addPupils, removePupil, removeClass, setActive } = useSchool()
+  const { lock } = useTeacherLock()
   const navigate = useNavigate()
   const { cls, pupils, summary, attempts, tests } = useClassSummary(classId)
   const [names, setNames] = useState('')
@@ -336,7 +346,7 @@ function ClassView({ classId }: { classId: string }) {
                           ) : (
                             <span className="flex gap-1">
                               <button
-                                onClick={() => { setActive(s.pupil.id); navigate('/') }}
+                                onClick={() => { setActive(s.pupil.id); lock(); navigate('/') }}
                                 className="flex h-10 items-center gap-1 rounded-lg bg-teal-light px-2 text-sm font-bold"
                               >
                                 <Play size={16} aria-hidden="true" /> Play as

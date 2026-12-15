@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
 import { findItem, LEVELS } from './content/words'
 import { ProgressProvider, useProgress } from './lib/progress'
 import { SchoolProvider } from './lib/school'
+import { TeacherLockProvider } from './lib/teacherLock'
 import { AvatarStudio } from './screens/AvatarStudio'
 import { Badges } from './screens/Badges'
 import { Home } from './screens/Home'
@@ -17,6 +18,7 @@ import { WhoIsPlaying } from './screens/WhoIsPlaying'
 import { Dashboard } from './screens/teacher/Dashboard'
 import { Project } from './screens/teacher/Project'
 import { Report } from './screens/teacher/Report'
+import { TeacherGate } from './screens/teacher/TeacherGate'
 
 /** "Practise" opens the level for the pupil's current stop on the trail. */
 function PractiseNow() {
@@ -45,6 +47,7 @@ function PhoneLayout() {
 export default function App() {
   return (
     <SchoolProvider>
+    <TeacherLockProvider>
     <ProgressProvider>
       <Routes>
         <Route element={<PhoneLayout />}>
@@ -60,17 +63,22 @@ export default function App() {
           <Route path="/me" element={<Me />} />
           <Route path="/avatar" element={<AvatarStudio />} />
           <Route path="/who" element={<WhoIsPlaying />} />
-          <Route path="/test/:kind/:pupilId" element={<TestRunner />} />
+          <Route element={<TeacherGate />}>
+            <Route path="/test/:kind/:pupilId" element={<TestRunner />} />
+          </Route>
           <Route path="*" element={<Home />} />
         </Route>
         {/* Teacher pages use the full width */}
         <Route path="/print" element={<PrintCubes />} />
-        <Route path="/teacher" element={<Dashboard />} />
-        <Route path="/teacher/:classId" element={<Dashboard />} />
-        <Route path="/teacher/project/:classId" element={<Project />} />
-        <Route path="/teacher/report/:classId" element={<Report />} />
+        <Route element={<TeacherGate />}>
+          <Route path="/teacher" element={<Dashboard />} />
+          <Route path="/teacher/:classId" element={<Dashboard />} />
+          <Route path="/teacher/project/:classId" element={<Project />} />
+          <Route path="/teacher/report/:classId" element={<Report />} />
+        </Route>
       </Routes>
     </ProgressProvider>
+    </TeacherLockProvider>
     </SchoolProvider>
   )
 }
