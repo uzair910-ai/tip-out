@@ -300,7 +300,11 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
           </div>
         )}
         <div className="flex w-full max-w-xs flex-col gap-2">
-          <button onClick={() => navigate(0)} className="h-14 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00]">Play again</button>
+          {single ? (
+            <Link to="/scan" className="flex h-14 items-center justify-center rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00] no-underline">Roll and scan again</Link>
+          ) : (
+            <button onClick={() => navigate(0)} className="h-14 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00]">Play again</button>
+          )}
           <Link to="/" className="flex h-14 items-center justify-center rounded-[18px] border-2 border-teal-pale text-lg font-bold text-white no-underline">Home</Link>
         </div>
       </div>
@@ -345,7 +349,8 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
   const isSentence = item.text.includes(' ')
   const ipa = IPA[item.text.toLowerCase()]
   const picture = NUMBER_PICTURE[item.text.toLowerCase()] ?? 'th'
-  const title = single ? `Word of the day · ${level.stop}` : `${level.stop} · ${level.name}`
+  const isWordOfDay = single && single.text.toLowerCase() === wordOfTheDay().toLowerCase()
+  const title = single ? `${isWordOfDay ? 'Word of the day' : 'Cube challenge'} · ${level.stop}` : `${level.stop} · ${level.name}`
 
   return (
     <div className="relative flex min-h-dvh flex-col gap-2.5 px-3.5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(14px,env(safe-area-inset-bottom))]">

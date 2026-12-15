@@ -1,5 +1,5 @@
 // "Me": the pupil's avatar, stats, kite and a reset option.
-import { Award, Coins, Flame, Palette, Star, Trophy, Zap } from 'lucide-react'
+import { Award, Coins, Flame, Palette, Printer, Star, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -66,6 +66,9 @@ export function Me() {
 
         <section className="rounded-[20px] bg-white p-3.5">
           <h2 className="text-base font-extrabold">For the teacher</h2>
+          <Link to="/print" className="my-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-teal-deep font-bold text-white no-underline">
+            <Printer size={20} aria-hidden="true" /> Print cube faces (QR)
+          </Link>
           <p className="text-[13px] text-soft">
             Start fresh clears this pupil's coins, stars and badges on this device. The demo button brings back the sample data.
           </p>

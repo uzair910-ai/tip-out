@@ -110,3 +110,13 @@ body {
   to { transform: translateY(0); }
 }
 .toast-in { animation: toast-in 0.35s ease-out; }
+
+/* Printing the cube nets */
+@page { size: A4; margin: 8mm; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #FFFFFF; }
+  .print-page { break-after: page; break-inside: avoid; }
+  .print-page:last-child { break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -1,12 +1,12 @@
 // "How to say it" screen, shown before each level's practice (canvas row 5).
 import { ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ReadAloudButton } from '../components/ReadAloudButton'
 import { TokWauFace } from '../components/TokWau'
 import { MouthFront } from '../components/diagrams/MouthFront'
 import { MouthSide } from '../components/diagrams/MouthSide'
-import { LEVELS } from '../content/words'
+import { LEVELS, findItem } from '../content/words'
 import { speak } from '../lib/speak'
 
 type Tab = 'side' | 'front' | 'voiced'
@@ -22,7 +22,9 @@ const VOICED_TIP = 'For buzzy /ð/ (this, mother), use the same tongue. Touch yo
 export function Learn() {
   const levelId = Number(useParams().level ?? 1)
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0]
-  const startsVoiced = level.items.every((i) => i.sound === 'th-voiced')
+  // From a scanned cube face: learn, then practise just that word.
+  const cubeItem = findItem(useSearchParams()[0].get('word') ?? '')?.item
+  const startsVoiced = cubeItem ? cubeItem.sound === 'th-voiced' : level.items.every((i) => i.sound === 'th-voiced')
   const [tab, setTab] = useState<Tab>(startsVoiced ? 'voiced' : 'side')
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [paused, setPaused] = useState(false)
@@ -40,8 +42,8 @@ export function Learn() {
     speak(`Step ${n}. ${STEPS[n - 1]}`)
   }
 
-  const preview = level.items.slice(0, 3).map((i) => i.text)
-  const extra = level.items.length - preview.length
+  const preview = cubeItem ? [cubeItem.text] : level.items.slice(0, 3).map((i) => i.text)
+  const extra = cubeItem ? 0 : level.items.length - preview.length
   const pageText = `How to say th. Step 1: ${STEPS[0]}. Step 2: ${STEPS[1]}. Step 3: ${STEPS[2]}. ${VOICED_TIP}`
 
   const cards = {
@@ -76,7 +78,7 @@ export function Learn() {
         </Link>
         <div className="flex-1">
           <p className="text-[13px] font-bold text-soft">
-            Stop {level.id} · {level.stop} · Learn first
+            {cubeItem ? 'Cube challenge' : `Stop ${level.id}`} · {level.stop} · Learn first
           </p>
           <h1 className="text-2xl font-extrabold leading-tight">How to say "th"</h1>
         </div>
@@ -164,7 +166,7 @@ export function Learn() {
       </div>
 
       <Link
-        to={`/practice/${level.id}`}
+        to={cubeItem ? `/say/${encodeURIComponent(cubeItem.text)}` : `/practice/${level.id}`}
         className="mt-auto flex h-[58px] items-center justify-center rounded-[18px] bg-kite text-xl font-extrabold text-[#2E1A00] no-underline active:scale-[0.98] transition-transform"
       >
         Start practice

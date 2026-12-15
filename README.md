@@ -28,9 +28,17 @@ Note: the camera and microphone only work over HTTPS, so for those features use 
 | Folder | What is inside |
 | --- | --- |
 | `src/content/words.ts` | All word lists, the test words and Tok Wau tips. Teachers can edit this. |
+| `src/content/rewards.ts` | Kite skins, shop prices, badges and star rules |
+| `src/content/cubes.ts` | Which words go on each printable QR cube |
 | `src/screens/` | One file per screen |
 | `src/components/` | Reusable parts: avatar, wind tank, kite trail, menu |
 | `src/lib/` | Helpers: saving progress on the device, read-aloud |
+
+## The QR cube
+
+Open **Me → Print cube faces (QR)** (or go to `#/print`) on the published link, choose a cube and print on A4 card.
+Cut the solid lines, fold the dashed lines and glue the grey tabs. Each face's QR code holds a link to the app,
+so it can be scanned with **Scan cube** in the app or with any phone camera.
 
 ## Privacy
 
