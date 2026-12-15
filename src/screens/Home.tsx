@@ -1,6 +1,6 @@
 // Pupil home screen (canvas row 5, "Tip Out! · Home with wind tank").
 import { Coins, Flame, ScanLine } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { BottomNav } from '../components/BottomNav'
 import { KiteTrail } from '../components/KiteTrail'
@@ -10,9 +10,11 @@ import { WindTank } from '../components/WindTank'
 import { WORD_OF_DAY_BONUS, WORD_OF_DAY_TIMES } from '../content/rewards'
 import { LEVELS, STOPS, tipOfTheDay, windFor, wordOfTheDay } from '../content/words'
 import { levelNumber, today, useProgress } from '../lib/progress'
+import { useSchool } from '../lib/school'
 
 export function Home() {
   const { progress } = useProgress()
+  const { school } = useSchool()
   const word = wordOfTheDay()
   const tip = tipOfTheDay()
   const journeyDone = progress.currentStop >= STOPS.length
@@ -22,6 +24,8 @@ export function Home() {
   const wodCount = progress.wordOfDay.date === today() ? progress.wordOfDay.count : 0
   const wodDone = progress.wordOfDay.date === today() && progress.wordOfDay.rewarded
   const questPct = Math.round((progress.quest.done / progress.quest.total) * 100)
+
+  if (school.pupils.length > 0 && school.activePupilId === null) return <Navigate to="/who" replace />
 
   return (
     <div className="flex min-h-dvh flex-col">

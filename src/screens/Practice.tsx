@@ -17,6 +17,7 @@ import {
 } from '../content/words'
 import { recordAttempt, type AttemptResult } from '../lib/attempts'
 import { completeStop, today, useProgress, withStreak } from '../lib/progress'
+import { useSchool } from '../lib/school'
 import { speak } from '../lib/speak'
 import { judge, listen, speechUnavailableReason, type Listener, type ListenFailure } from '../lib/speech'
 import { ShowMe } from './ShowMe'
@@ -68,6 +69,7 @@ export function Practice() {
 function PracticeRound({ level, single }: { level: Level; single?: PracticeItem }) {
   const navigate = useNavigate()
   const { progress, update } = useProgress()
+  const pupilId = useSchool().school.activePupilId ?? 'guest'
 
   const [items] = useState(() => (single ? [single, single, single] : buildRound(level)))
   const [index, setIndex] = useState(0)
@@ -129,7 +131,7 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
   }, [toast])
 
   function save(result: AttemptResult, heard?: string) {
-    recordAttempt({ pupil: progress.name, level: level.id, word: item.text, result, heard, tryNumber: tryNum })
+    recordAttempt({ pupilId, pupil: progress.name, level: level.id, word: item.text, result, heard, tryNumber: tryNum })
   }
 
   function markCorrect(result: AttemptResult) {

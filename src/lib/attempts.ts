@@ -5,6 +5,8 @@ import { get, update } from 'idb-keyval'
 export type AttemptResult = 'correct' | 'error' | 'unclear' | 'friend-correct' | 'friend-retry' | 'skipped'
 
 export interface Attempt {
+  /** Pupil id ('guest' for the demo) and first name */
+  pupilId: string
   pupil: string
   level: number
   word: string
