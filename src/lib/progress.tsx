@@ -5,6 +5,7 @@ import { get, set } from 'idb-keyval'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { BADGES, STOP_UNLOCKS } from '../content/rewards'
 import { STOPS } from '../content/words'
+import { progressKey, useSchool } from './school'
 
 export type SkinTone = 0 | 1 | 2 | 3
 export type HeadStyle = 'tudung' | 'songkok' | 'cap' | 'hair' | 'plain'
@@ -133,16 +134,30 @@ interface Store {
 }
 
 const ProgressContext = createContext<Store | null>(null)
-const KEY = 'tipout.progress.v1'
 
+/** Progress for whoever is playing on this device (a pupil, or the demo guest). */
 export function ProgressProvider({ children }: { children: ReactNode }) {
+  const { school } = useSchool()
+  const activeId = school.activePupilId
+  const pupil = school.pupils.find((p) => p.id === activeId)
+  // key: start fresh state whenever a different pupil starts playing
+  return (
+    <PupilProgress key={progressKey(activeId)} storageKey={progressKey(activeId)} pupilName={pupil?.name}>
+      {children}
+    </PupilProgress>
+  )
+}
+
+function PupilProgress({ children, storageKey: KEY, pupilName }: { children: ReactNode; storageKey: string; pupilName?: string }) {
   const [progress, setProgress] = useState<Progress | null>(null)
 
   useEffect(() => {
+    // A real pupil starts fresh; the guest starts with the demo data.
+    const start = pupilName ? { ...FRESH_PROGRESS, name: pupilName } : DEMO_PROGRESS
     get<Progress>(KEY)
-      .then((saved) => setProgress(saved ? { ...DEMO_PROGRESS, ...saved } : DEMO_PROGRESS))
-      .catch(() => setProgress(DEMO_PROGRESS)) // storage blocked (e.g. private mode)
-  }, [])
+      .then((saved) => setProgress(saved ? { ...start, ...saved, ...(pupilName ? { name: pupilName } : {}) } : start))
+      .catch(() => setProgress(start)) // storage blocked (e.g. private mode)
+  }, [KEY, pupilName])
 
   const update = useCallback((change: Change) => {
     setProgress((old) => {
@@ -153,12 +168,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       set(KEY, next).catch(() => {})
       return next
     })
-  }, [])
+  }, [KEY])
 
   const reset = useCallback((to: Progress) => {
     setProgress(to)
     set(KEY, to).catch(() => {})
-  }, [])
+  }, [KEY])
 
   if (!progress) return null // wait for saved progress before showing anything
   return <ProgressContext.Provider value={{ progress, update, reset }}>{children}</ProgressContext.Provider>

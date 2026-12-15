@@ -17,6 +17,7 @@ import {
 } from '../content/words'
 import { recordAttempt, type AttemptResult } from '../lib/attempts'
 import { completeStop, today, useProgress, withStreak } from '../lib/progress'
+import { useSchool } from '../lib/school'
 import { speak } from '../lib/speak'
 import { judge, listen, speechUnavailableReason, type Listener, type ListenFailure } from '../lib/speech'
 import { ShowMe } from './ShowMe'
@@ -68,6 +69,7 @@ export function Practice() {
 function PracticeRound({ level, single }: { level: Level; single?: PracticeItem }) {
   const navigate = useNavigate()
   const { progress, update } = useProgress()
+  const pupilId = useSchool().school.activePupilId ?? 'guest'
 
   const [items] = useState(() => (single ? [single, single, single] : buildRound(level)))
   const [index, setIndex] = useState(0)
@@ -129,7 +131,7 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
   }, [toast])
 
   function save(result: AttemptResult, heard?: string) {
-    recordAttempt({ pupil: progress.name, level: level.id, word: item.text, result, heard, tryNumber: tryNum })
+    recordAttempt({ pupilId, pupil: progress.name, level: level.id, word: item.text, result, heard, tryNumber: tryNum })
   }
 
   function markCorrect(result: AttemptResult) {
@@ -300,7 +302,11 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
           </div>
         )}
         <div className="flex w-full max-w-xs flex-col gap-2">
-          <button onClick={() => navigate(0)} className="h-14 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00]">Play again</button>
+          {single ? (
+            <Link to="/scan" className="flex h-14 items-center justify-center rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00] no-underline">Roll and scan again</Link>
+          ) : (
+            <button onClick={() => navigate(0)} className="h-14 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00]">Play again</button>
+          )}
           <Link to="/" className="flex h-14 items-center justify-center rounded-[18px] border-2 border-teal-pale text-lg font-bold text-white no-underline">Home</Link>
         </div>
       </div>
@@ -345,7 +351,8 @@ function PracticeRound({ level, single }: { level: Level; single?: PracticeItem 
   const isSentence = item.text.includes(' ')
   const ipa = IPA[item.text.toLowerCase()]
   const picture = NUMBER_PICTURE[item.text.toLowerCase()] ?? 'th'
-  const title = single ? `Word of the day · ${level.stop}` : `${level.stop} · ${level.name}`
+  const isWordOfDay = single && single.text.toLowerCase() === wordOfTheDay().toLowerCase()
+  const title = single ? `${isWordOfDay ? 'Word of the day' : 'Cube challenge'} · ${level.stop}` : `${level.stop} · ${level.name}`
 
   return (
     <div className="relative flex min-h-dvh flex-col gap-2.5 px-3.5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(14px,env(safe-area-inset-bottom))]">

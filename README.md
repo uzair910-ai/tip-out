@@ -28,10 +28,37 @@ Note: the camera and microphone only work over HTTPS, so for those features use 
 | Folder | What is inside |
 | --- | --- |
 | `src/content/words.ts` | All word lists, the test words and Tok Wau tips. Teachers can edit this. |
+| `src/content/rewards.ts` | Kite skins, shop prices, badges and star rules |
+| `src/content/cubes.ts` | Which words go on each printable QR cube |
 | `src/screens/` | One file per screen |
 | `src/components/` | Reusable parts: avatar, wind tank, kite trail, menu |
-| `src/lib/` | Helpers: saving progress on the device, read-aloud |
+| `src/screens/teacher/` | Teacher dashboard, projector view and printable report |
+| `src/lib/` | Helpers: saving progress and classes on the device, speech check, statistics, CSV export |
+
+## The QR cube
+
+Open **Me → Print cube faces (QR)** (or go to `#/print`) on the published link, choose a cube and print on A4 card.
+Cut the solid lines, fold the dashed lines and glue the grey tabs. Each face's QR code holds a link to the app,
+so it can be scanned with **Scan cube** in the app or with any phone camera.
+
+## Teacher dashboard
+
+Open **Me → Teacher dashboard** (or go to `#/teacher`). Use a laptop for the best view.
+
+1. Add a class, then type the pupils' first names or nicknames.
+2. **Run pre-test**: each pupil reads the same 10 words once, with no hints. The speech check listens, and the
+   teacher can always decide by ear with **Correct** / **Not correct**. A repeated test replaces the older one.
+3. Pupils practise. On a shared device each pupil taps their name on **Who is flying today?** first.
+4. **Run post-test** after some weeks. The dashboard compares pre and post for the pupils who did both.
+5. **Project to class** shows a big before/after chart, a kite race and the trickiest words.
+6. **Export**: a printable report (Print → Save as PDF) and three CSV files for Excel or Google Sheets.
+
+**Load sample class** fills the dashboard with made-up pupils for trying it out. It is marked SAMPLE everywhere.
+**Clear all data** deletes everything on that device.
+
+Note: the browser speech check recognises whole words, not single sounds. It is a helpful guide, not a precise
+pronunciation score, and in Chrome it needs the internet.
 
 ## Privacy
 
-No login, no server. Progress is saved only on the device (IndexedDB). Video and audio are never recorded or uploaded.
+No login, no server. Pupils are stored by first name or nickname. Classes, tests and progress are saved only on the device (IndexedDB). Video and audio are never recorded or uploaded.

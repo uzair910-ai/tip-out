@@ -1,5 +1,5 @@
 // "Me": the pupil's avatar, stats, kite and a reset option.
-import { Award, Coins, Flame, Palette, Star, Trophy, Zap } from 'lucide-react'
+import { Award, Coins, Flame, GraduationCap, Palette, Printer, Star, Trophy, Users, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -7,9 +7,12 @@ import { BottomNav } from '../components/BottomNav'
 import { WauKite } from '../components/WauKite'
 import { KITE_SKINS } from '../content/rewards'
 import { DEMO_PROGRESS, FRESH_PROGRESS, levelNumber, useProgress } from '../lib/progress'
+import { useSchool } from '../lib/school'
 
 export function Me() {
   const { progress, reset } = useProgress()
+  const { school } = useSchool()
+  const isGuest = !school.pupils.some((p) => p.id === school.activePupilId)
   const [confirm, setConfirm] = useState(false)
   const stars = progress.stars.reduce((a, b) => a + b, 0)
   const stats = [
@@ -38,6 +41,11 @@ export function Me() {
       </header>
 
       <main className="flex flex-col gap-3 px-3.5 py-3.5">
+        {school.pupils.length > 0 && (
+          <Link to="/who" className="flex h-12 items-center justify-center gap-2 rounded-[18px] border-2 border-[#9CC5BE] bg-white font-bold no-underline">
+            <Users size={20} aria-hidden="true" /> Not {progress.name}? Switch pupil
+          </Link>
+        )}
         <Link to="/avatar" className="flex h-14 items-center justify-center gap-2 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00] no-underline">
           <Palette size={22} aria-hidden="true" /> Avatar studio
         </Link>
@@ -66,18 +74,24 @@ export function Me() {
 
         <section className="rounded-[20px] bg-white p-3.5">
           <h2 className="text-base font-extrabold">For the teacher</h2>
+          <Link to="/teacher" className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-kite font-bold text-[#2E1A00] no-underline">
+            <GraduationCap size={20} aria-hidden="true" /> Teacher dashboard
+          </Link>
+          <Link to="/print" className="my-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-teal-deep font-bold text-white no-underline">
+            <Printer size={20} aria-hidden="true" /> Print cube faces (QR)
+          </Link>
           <p className="text-[13px] text-soft">
-            Start fresh clears this pupil's coins, stars and badges on this device. The demo button brings back the sample data.
+            Start fresh clears this pupil's coins, stars and badges on this device.{isGuest ? ' The demo button brings back the sample data.' : ''}
           </p>
           {confirm ? (
             <div className="mt-2 flex gap-2">
-              <button onClick={() => { reset(FRESH_PROGRESS); setConfirm(false) }} className="h-12 flex-1 rounded-xl bg-wau font-bold text-white">Yes, start fresh</button>
+              <button onClick={() => { reset({ ...FRESH_PROGRESS, name: isGuest ? FRESH_PROGRESS.name : progress.name }); setConfirm(false) }} className="h-12 flex-1 rounded-xl bg-wau font-bold text-white">Yes, start fresh</button>
               <button onClick={() => setConfirm(false)} className="h-12 flex-1 rounded-xl border-2 border-[#9CC5BE] font-bold">Cancel</button>
             </div>
           ) : (
             <div className="mt-2 flex gap-2">
               <button onClick={() => setConfirm(true)} className="h-12 flex-1 rounded-xl border-2 border-wau font-bold text-[#A3182B]">Start fresh</button>
-              <button onClick={() => reset(DEMO_PROGRESS)} className="h-12 flex-1 rounded-xl border-2 border-[#9CC5BE] font-bold">Load demo</button>
+              {isGuest && <button onClick={() => reset(DEMO_PROGRESS)} className="h-12 flex-1 rounded-xl border-2 border-[#9CC5BE] font-bold">Load demo</button>}
             </div>
           )}
         </section>
