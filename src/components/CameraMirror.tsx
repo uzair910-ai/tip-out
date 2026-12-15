@@ -11,13 +11,13 @@ type State = 'starting' | 'live' | 'off'
 export function CameraMirror({ className = '' }: { className?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   // No camera API (e.g. not on HTTPS, or an old browser): show the picture instead.
-  const [state, setState] = useState<State>(() => (navigator.mediaDevices?.getUserMedia ? 'starting' : 'off'))
+  const [state, setState] = useState<State>(() => (typeof navigator.mediaDevices?.getUserMedia === 'function' ? 'starting' : 'off'))
 
   useEffect(() => {
     let stream: MediaStream | null = null
     let cancelled = false
 
-    if (!navigator.mediaDevices?.getUserMedia) return
+    if (typeof navigator.mediaDevices?.getUserMedia !== 'function') return
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
       .then((s) => {
