@@ -65,6 +65,18 @@ Open **Me → Teacher dashboard** (or go to `#/teacher`). Use a laptop for the b
 **Load sample class** fills the dashboard with made-up pupils for trying it out. It is marked SAMPLE everywhere.
 **Clear all data** deletes everything on that device.
 
+### Teacher PIN
+
+In the dashboard sidebar, **Set a teacher PIN** (4 digits). After that, the dashboard, tests, projector view and report
+ask for the PIN. They stay open until the teacher taps **Lock and go to pupil app**, uses **Play as**, or closes the app.
+
+- When the PIN is set, the app shows an 8-character **recovery code**. Write it down: **Forgot the PIN?** accepts it and
+  removes the PIN.
+- After 5 wrong PINs, the pad waits 30 seconds.
+- The PIN is saved on the device in scrambled (hashed) form. It keeps pupils out of the teacher pages, but it is not
+  strong security for sensitive data.
+- A backup file includes the PIN, so **Replace everything here** also brings the PIN (and the same recovery code) to the new device.
+
 ### Backup file
 
 Results are saved only on the device where they were entered. On the dashboard:

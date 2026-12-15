@@ -34,6 +34,7 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
 
 ## 3. Set up the class (teacher device)
 
+- [ ] **Me → Teacher dashboard → Set a teacher PIN.** Write the recovery code on paper and keep it in your planner.
 - [ ] **Me → Teacher dashboard → add class** (e.g. "4 Bestari").
 - [ ] Type the pupils' **first names or nicknames only**.
 - [ ] If you tried the **sample class**, remove it (bottom of its page) so it doesn't mix with real results.
@@ -67,6 +68,7 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
   - To test: Chrome → site settings → Camera → Block.
 - [ ] **Microphone refused:** the app switches to friend judge and doesn't crash.
 - [ ] **No internet during practice:** friend judge turns on by itself.
+- [ ] **Teacher PIN:** tap **Lock and go to pupil app**, then try to open the dashboard. It should ask for the PIN.
 - [ ] **Two pupils on one device:** switch pupils, and check each one keeps their own coins and stars.
 
 ## 7. Post-test (after the practice weeks)
