@@ -98,6 +98,27 @@ export const TOK_WAU_TIPS = [
   'Slow is fine. Even the best wau starts low.',
 ]
 
+/** Pronunciation spelling (IPA, British English) shown on the word card. */
+export const IPA: Record<string, string> = {
+  think: 'θɪŋk', three: 'θriː', thumb: 'θʌm', thank: 'θæŋk', thin: 'θɪn', thick: 'θɪk',
+  thirsty: 'ˈθɜːsti', thursday: 'ˈθɜːzdeɪ', thunder: 'ˈθʌndə', throw: 'θrəʊ',
+  bathroom: 'ˈbɑːθruːm', birthday: 'ˈbɜːθdeɪ', nothing: 'ˈnʌθɪŋ', toothbrush: 'ˈtuːθbrʌʃ',
+  bath: 'bɑːθ', teeth: 'tiːθ', mouth: 'maʊθ', month: 'mʌnθ', path: 'pɑːθ',
+  thought: 'θɔːt', both: 'bəʊθ',
+  this: 'ðɪs', that: 'ðæt', the: 'ðə', these: 'ðiːz', they: 'ðeɪ', there: 'ðeə',
+  mother: 'ˈmʌðə', father: 'ˈfɑːðə', brother: 'ˈbrʌðə', together: 'təˈɡeðə',
+  weather: 'ˈweðə', then: 'ðen', though: 'ðəʊ', those: 'ðəʊz',
+}
+
+/** Words that can be shown as a number on the word card. */
+export const NUMBER_PICTURE: Record<string, string> = { three: '3' }
+
+/** How many words one practice round has (fewer if the level is shorter). */
+export const WORDS_PER_ROUND = 8
+
+/** How many tries a pupil gets on one word before moving on gently. */
+export const TRIES_PER_WORD = 3
+
 /** How much wind (percent) one correct word adds to the wind tank. */
 export const WIND_PER_CORRECT = 6
 
