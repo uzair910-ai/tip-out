@@ -1,0 +1,32 @@
+# Builds Tip Out! and publishes it to GitHub Pages (the gh-pages branch)
+# every time new work is pushed to the development branch.
+name: Publish test link
+
+on:
+  push:
+    branches: [main, claude/loving-knuth-fpzthj]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
