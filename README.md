@@ -35,6 +35,15 @@ Note: the camera and microphone only work over HTTPS, so for those features use 
 | `src/screens/teacher/` | Teacher dashboard, projector view and printable report |
 | `src/lib/` | Helpers: saving progress and classes on the device, speech check, statistics, CSV export |
 
+## Install it and use it offline
+
+Open **https://uzair910-ai.github.io/tip-out/** in Chrome once with internet, then choose **Me → Install app**
+(or Chrome menu → **Add to Home screen**). After that, Tip Out! opens from its own icon even without internet.
+Offline, practice uses friend judge mode because Chrome's speech check needs the internet.
+New versions download by themselves the next time the app is opened online.
+
+Before using it with a class, work through **[docs/CLASSROOM-CHECKLIST.md](docs/CLASSROOM-CHECKLIST.md)**.
+
 ## The QR cube
 
 Open **Me → Print cube faces (QR)** (or go to `#/print`) on the published link, choose a cube and print on A4 card.

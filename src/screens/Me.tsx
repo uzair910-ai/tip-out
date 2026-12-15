@@ -1,5 +1,5 @@
 // "Me": the pupil's avatar, stats, kite and a reset option.
-import { Award, Coins, Flame, GraduationCap, Palette, Printer, Star, Trophy, Users, Zap } from 'lucide-react'
+import { Award, Coins, Download, Flame, GraduationCap, Smartphone, WifiOff, Palette, Printer, Star, Trophy, Users, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -7,6 +7,7 @@ import { BottomNav } from '../components/BottomNav'
 import { WauKite } from '../components/WauKite'
 import { KITE_SKINS } from '../content/rewards'
 import { DEMO_PROGRESS, FRESH_PROGRESS, levelNumber, useProgress } from '../lib/progress'
+import { isInstalled, useInstallPrompt, useOnline } from '../lib/install'
 import { useSchool } from '../lib/school'
 
 export function Me() {
@@ -14,6 +15,8 @@ export function Me() {
   const { school } = useSchool()
   const isGuest = !school.pupils.some((p) => p.id === school.activePupilId)
   const [confirm, setConfirm] = useState(false)
+  const { canInstall, install } = useInstallPrompt()
+  const online = useOnline()
   const stars = progress.stars.reduce((a, b) => a + b, 0)
   const stats = [
     { label: 'coins', value: progress.coins, Icon: Coins },
@@ -70,6 +73,21 @@ export function Me() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="flex items-center gap-3 rounded-[20px] bg-white p-3.5">
+          {online ? <Smartphone size={28} className="shrink-0 text-teal-mid" aria-hidden="true" /> : <WifiOff size={28} className="shrink-0 text-kite-deep" aria-hidden="true" />}
+          <p className="flex-1 text-[13px] leading-snug text-soft">
+            {isInstalled() ? 'Tip Out! is installed on this device. ' : ''}
+            {online
+              ? 'The app works offline too. Speech checking needs the internet; offline, a friend judges.'
+              : 'You are offline. Practice still works: a friend judges your words.'}
+          </p>
+          {canInstall && (
+            <button onClick={install} className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-teal-deep px-3 font-bold text-white">
+              <Download size={18} aria-hidden="true" /> Install app
+            </button>
+          )}
         </section>
 
         <section className="rounded-[20px] bg-white p-3.5">
