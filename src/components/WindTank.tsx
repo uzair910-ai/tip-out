@@ -6,13 +6,14 @@ interface Props {
   percent: number
   height?: number
   width?: number
+  skin?: string
 }
 
-export function WindTank({ percent, height = 150, width = 40 }: Props) {
+export function WindTank({ percent, height = 150, width = 40, skin }: Props) {
   const p = Math.max(0, Math.min(100, Math.round(percent)))
   return (
     <div className="flex flex-col items-center gap-1" role="img" aria-label={`Wind tank ${p} percent full`}>
-      <WauKite width={Math.round(width * 1.15)} className="kite-bob" />
+      <WauKite width={Math.round(width * 1.15)} className="kite-bob" skin={skin} />
       <div
         className="relative overflow-hidden rounded-full border-[3px] border-[#2B8A9C] bg-[#0B3F4C]"
         style={{ width, height }}

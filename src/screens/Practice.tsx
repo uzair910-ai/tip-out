@@ -1,20 +1,26 @@
 // Practice screen (canvas row 5, "Tip Out! · Practice").
-import { ArrowRight, Check, ChevronLeft, Mic, RotateCcw, SkipForward, Users, Volume2 } from 'lucide-react'
+// Routes: /practice/:level (a round from a level) and /say/:word (one word, 3 times).
+import { ArrowRight, Award, Check, ChevronLeft, Mic, RotateCcw, SkipForward, Users, Volume2, Wind } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CameraMirror } from '../components/CameraMirror'
 import { MiniTank } from '../components/MiniTank'
 import { THMeter, type MeterReading } from '../components/THMeter'
 import { TokWauFace } from '../components/TokWau'
 import { MouthSide } from '../components/diagrams/MouthSide'
 import {
-  IPA, LEVELS, NUMBER_PICTURE, STOPS, TRIES_PER_WORD, WIND_PER_CORRECT, WORDS_PER_ROUND,
-  type PracticeItem,
+  BADGES, COINS_CORRECT, COINS_TRYING, STOP_UNLOCKS, WORD_OF_DAY_BONUS, WORD_OF_DAY_TIMES, starsFor,
+} from '../content/rewards'
+import {
+  IPA, LEVELS, MIN_ROUND, NUMBER_PICTURE, STOPS, TRIES_PER_WORD, WORDS_PER_ROUND,
+  findItem, windFor, wordOfTheDay, type Level, type PracticeItem,
 } from '../content/words'
 import { recordAttempt, type AttemptResult } from '../lib/attempts'
-import { useProgress } from '../lib/progress'
+import { completeStop, today, useProgress, withStreak } from '../lib/progress'
 import { speak } from '../lib/speak'
 import { judge, listen, speechUnavailableReason, type Listener, type ListenFailure } from '../lib/speech'
+import { ShowMe } from './ShowMe'
+import type { CompleteState } from './StopComplete'
 
 type Feedback =
   | { kind: 'none' }
@@ -25,8 +31,6 @@ type Feedback =
   | { kind: 'friend-retry' }
   | { kind: 'move-on' }
 
-const COINS_CORRECT = 10
-const COINS_TRYING = 2
 const HOLD_MS = 600
 
 function shuffle<T>(list: T[]): T[] {
@@ -38,6 +42,14 @@ function shuffle<T>(list: T[]): T[] {
   return a
 }
 
+/** A round: shuffled words, short levels repeated up to MIN_ROUND. */
+function buildRound(level: Level): PracticeItem[] {
+  const want = Math.min(WORDS_PER_ROUND, Math.max(level.items.length, MIN_ROUND))
+  const out: PracticeItem[] = []
+  while (out.length < want) out.push(...shuffle(level.items))
+  return out.slice(0, want)
+}
+
 function tipFor(item: PracticeItem): string {
   return item.sound === 'th-voiced'
     ? 'Tongue tip out between your teeth, then make it buzz.'
@@ -45,12 +57,19 @@ function tipFor(item: PracticeItem): string {
 }
 
 export function Practice() {
+  const params = useParams()
+  const single = params.word ? findItem(decodeURIComponent(params.word)) : undefined
+  if (params.word && !single) return <Navigate to="/" replace />
+  const level = single?.level ?? LEVELS.find((l) => l.id === Number(params.level)) ?? LEVELS[0]
+  // key: start a fresh round when the address changes (e.g. Play again)
+  return <PracticeRound key={`${level.id}-${params.word ?? ''}`} level={level} single={single?.item} />
+}
+
+function PracticeRound({ level, single }: { level: Level; single?: PracticeItem }) {
   const navigate = useNavigate()
-  const levelId = Number(useParams().level ?? 1)
-  const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[0]
   const { progress, update } = useProgress()
 
-  const [items] = useState(() => shuffle(level.items).slice(0, WORDS_PER_ROUND))
+  const [items] = useState(() => (single ? [single, single, single] : buildRound(level)))
   const [index, setIndex] = useState(0)
   const [tryNum, setTryNum] = useState(1)
   const [listening, setListening] = useState(false)
@@ -59,14 +78,23 @@ export function Practice() {
   const [combo, setCombo] = useState(0)
   const [chips, setChips] = useState<{ word: string; ok: boolean }[]>([])
   const [paidTrying, setPaidTrying] = useState(false)
+  const [missedThisWord, setMissedThisWord] = useState(false)
+  const [session, setSession] = useState({ coins: 0, bestCombo: 0, fixed: 0 })
   const [mode, setMode] = useState<'speech' | 'friend'>(() => (speechUnavailableReason() ? 'friend' : 'speech'))
   const [friendReason, setFriendReason] = useState<string | null>(() => speechUnavailableReason())
+  const [showMe, setShowMe] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
 
   const listener = useRef<Listener | null>(null)
   const pressStart = useRef(0)
+  const badgesSeen = useRef(progress.badges.length)
 
   const item = items[index]
   const finished = index >= items.length
+  // Wind only fills the tank of the stop the pupil is on now.
+  const isCurrentStop = level.id === progress.currentStop + 1
+  const windStep = windFor(level)
+  const tankFull = isCurrentStop && progress.wind >= 100
   const nextStop = STOPS[level.id] ?? 'the finish'
   const wordDone = feedback.kind === 'correct' || feedback.kind === 'move-on'
 
@@ -83,26 +111,71 @@ export function Practice() {
     return () => window.removeEventListener('offline', goOffline)
   }, [])
 
+  // A small pop-up when a new badge is earned.
+  useEffect(() => {
+    if (progress.badges.length > badgesSeen.current) {
+      const id = progress.badges[progress.badges.length - 1]
+      badgesSeen.current = progress.badges.length
+      const name = BADGES.find((b) => b.id === id)?.name
+      if (name) setToast(`New badge: ${name}!`)
+    }
+  }, [progress.badges])
+
+  // Pop-ups close by themselves after a few seconds.
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 3200)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
   function save(result: AttemptResult, heard?: string) {
     recordAttempt({ pupil: progress.name, level: level.id, word: item.text, result, heard, tryNumber: tryNum })
   }
 
   function markCorrect(result: AttemptResult) {
     save(result)
+    const newCombo = combo + 1
+    const isWordOfDay = item.text.toLowerCase() === wordOfTheDay().toLowerCase()
     setReading('correct')
     setFeedback({ kind: 'correct' })
-    setCombo((c) => c + 1)
+    setCombo(newCombo)
     setChips((c) => [...c, { word: item.text, ok: true }])
-    update({ coins: progress.coins + COINS_CORRECT, wind: Math.min(100, progress.wind + WIND_PER_CORRECT) })
+
+    // Word of the day: 3 correct today earns a one-time bonus.
+    const wod = progress.wordOfDay.date === today() ? progress.wordOfDay : { date: today(), count: 0, rewarded: false }
+    const wodCount = isWordOfDay ? wod.count + 1 : wod.count
+    const bonus = isWordOfDay && wodCount >= WORD_OF_DAY_TIMES && !wod.rewarded
+    const coins = COINS_CORRECT + (bonus ? WORD_OF_DAY_BONUS : 0)
+    update((p) => ({
+      ...withStreak(p),
+      coins: p.coins + coins,
+      totalCorrect: p.totalCorrect + 1,
+      bestCombo: Math.max(p.bestCombo, newCombo),
+      friendJudged: p.friendJudged + (result === 'friend-correct' ? 1 : 0),
+      quest: { ...p.quest, done: Math.min(p.quest.total, p.quest.done + 1) },
+      ...(isCurrentStop ? { wind: Math.min(100, p.wind + windStep) } : {}),
+      ...(isWordOfDay ? { wordOfDay: { date: wod.date, count: wodCount, rewarded: wod.rewarded || bonus } } : {}),
+    }))
+    if (bonus) setToast(`Word of the day bonus +${WORD_OF_DAY_BONUS} coins`)
+    setSession((s) => ({
+      coins: s.coins + coins,
+      bestCombo: Math.max(s.bestCombo, newCombo),
+      fixed: s.fixed + (missedThisWord ? 1 : 0),
+    }))
   }
 
   function markMiss(result: AttemptResult, fb: Feedback, heard?: string) {
     save(result, heard)
     setCombo(0)
-    if (!paidTrying) {
-      setPaidTrying(true)
-      update({ coins: progress.coins + COINS_TRYING })
-    }
+    setMissedThisWord(true)
+    const pay = !paidTrying
+    setPaidTrying(true)
+    update((p) => ({
+      ...withStreak(p),
+      coins: p.coins + (pay ? COINS_TRYING : 0),
+      friendJudged: p.friendJudged + (result === 'friend-retry' ? 1 : 0),
+    }))
+    if (pay) setSession((s) => ({ ...s, coins: s.coins + COINS_TRYING }))
     if (tryNum >= TRIES_PER_WORD) {
       setFeedback({ kind: 'move-on' })
       setChips((c) => [...c, { word: item.text, ok: false }])
@@ -167,6 +240,7 @@ export function Practice() {
     setIndex((i) => i + 1)
     setTryNum(1)
     setPaidTrying(false)
+    setMissedThisWord(false)
     setFeedback({ kind: 'none' })
     setReading('idle')
   }
@@ -177,18 +251,57 @@ export function Practice() {
     nextWord()
   }
 
-  // ---------- Round finished ----------
+  /** The tank is full: finish the stop and open the celebration. */
+  function fly() {
+    listener.current?.cancel()
+    const correct = chips.filter((c) => c.ok).length
+    const total = chips.length
+    const stars = starsFor(correct, total)
+    const stopIndex = progress.currentStop
+    const before = new Set(progress.badges)
+    const unlockSkin = progress.owned.includes(STOP_UNLOCKS[stopIndex]) ? undefined : STOP_UNLOCKS[stopIndex]
+    update((p) => completeStop(p, stars))
+    // Badges for finishing a stop are added by the store; list the new ones.
+    const stopBadge = `stop-${stopIndex + 1}`
+    const newBadges = [!before.has(stopBadge) && stopBadge, stars === 3 && !before.has('three-stars') && 'three-stars'].filter(Boolean) as string[]
+    const state: CompleteState = {
+      stopIndex, stars, coinsEarned: session.coins, correct, total,
+      bestCombo: session.bestCombo, fixed: session.fixed, unlockSkin, newBadges,
+    }
+    navigate('/complete', { state })
+  }
+
+  // ---------- Show me ----------
+  if (showMe && !finished) {
+    return (
+      <ShowMe
+        item={item}
+        heard={feedback.kind === 'error' ? feedback.heard : undefined}
+        onClose={() => setShowMe(false)}
+      />
+    )
+  }
+
+  // ---------- Round finished (tank not full yet) ----------
   if (finished) {
     const right = chips.filter((c) => c.ok).length
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-sm font-extrabold text-kite-deep">ROUND COMPLETE</p>
-        <p className="text-[40px] font-extrabold leading-none">{right} of {items.length}</p>
-        <p className="text-soft">words correct · wind tank {progress.wind}%</p>
-        <p className="max-w-xs text-sm text-soft">The full Stop complete celebration arrives in phase 3.</p>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-teal-deep px-6 text-center text-white">
+        <Wind size={56} className="text-kite" aria-hidden="true" />
+        <p className="text-sm font-extrabold text-teal-pale">ROUND COMPLETE</p>
+        <p className="text-[44px] font-extrabold leading-none">{right} of {items.length}</p>
+        <p className="text-teal-pale">words right · +{session.coins} coins</p>
+        {isCurrentStop && (
+          <div className="flex items-center gap-3 rounded-[20px] bg-teal-mid px-4 py-3">
+            <MiniTank percent={progress.wind} />
+            <p className="text-left text-[15px] leading-snug">
+              <b className="text-kite">Tok Wau:</b> Wind tank {progress.wind}%. One more round and your wau gets closer to {nextStop}!
+            </p>
+          </div>
+        )}
         <div className="flex w-full max-w-xs flex-col gap-2">
           <button onClick={() => navigate(0)} className="h-14 rounded-[18px] bg-kite text-lg font-extrabold text-[#2E1A00]">Play again</button>
-          <Link to="/" className="flex h-14 items-center justify-center rounded-[18px] bg-white text-lg font-bold text-teal-ink no-underline">Home</Link>
+          <Link to="/" className="flex h-14 items-center justify-center rounded-[18px] border-2 border-teal-pale text-lg font-bold text-white no-underline">Home</Link>
         </div>
       </div>
     )
@@ -196,16 +309,20 @@ export function Practice() {
 
   // ---------- Messages ----------
   const partner = item.partner
-  const wordsToGo = Math.max(0, Math.ceil((100 - progress.wind) / WIND_PER_CORRECT))
-  const tokWau =
-    progress.wind >= 100
-      ? `Wind tank full! Your wau is ready to fly to ${nextStop}.`
+  const wordsToGo = Math.max(0, Math.ceil((100 - progress.wind) / windStep))
+  const tokWau = !isCurrentStop
+    ? progress.currentStop > level.id - 1
+      ? `Practice round at ${level.stop}. Every right word still earns coins!`
+      : `This stop is still ahead. Every right word earns coins!`
+    : tankFull
+      ? `Wind tank full! Tap Fly to take your wau to ${nextStop}.`
       : `Wind tank ${progress.wind}%! ${wordsToGo} more correct ${wordsToGo === 1 ? 'word' : 'words'} and your wau flies to ${nextStop}.`
 
+  const unit = item.text.includes(' ') ? 'sentence' : 'word'
   const message: { title: string; detail: string; tone: 'go' | 'bad' | 'warn' | 'plain' } = (() => {
     switch (feedback.kind) {
       case 'correct':
-        return { title: `Great "${item.text}"!`, detail: `+${COINS_CORRECT} coins · +${WIND_PER_CORRECT}% wind`, tone: 'go' }
+        return { title: `Great "${item.text}"!`, detail: `+${COINS_CORRECT} coins${isCurrentStop ? ` · +${windStep}% wind` : ''}`, tone: 'go' }
       case 'error':
         return { title: `I heard "${feedback.heard}"`, detail: tipFor(item), tone: 'bad' }
       case 'unclear':
@@ -220,24 +337,32 @@ export function Practice() {
         return listening
           ? { title: 'Listening…', detail: `Say "${item.text}"`, tone: 'plain' }
           : mode === 'friend'
-            ? { title: 'Friend judge', detail: 'Say the word to a friend. They tap Correct or Try again.', tone: 'plain' }
-            : { title: 'Your turn', detail: 'Hold the mic and say the word.', tone: 'plain' }
+            ? { title: 'Friend judge', detail: `Say the ${unit} to a friend. They tap Correct or Try again.`, tone: 'plain' }
+            : { title: 'Your turn', detail: `Hold the mic and say the ${unit}.`, tone: 'plain' }
     }
   })()
   const toneClass = { go: 'text-[#B6F0D6]', bad: 'text-[#FFB3BD]', warn: 'text-[#FFD9A0]', plain: 'text-white' }[message.tone]
   const isSentence = item.text.includes(' ')
   const ipa = IPA[item.text.toLowerCase()]
   const picture = NUMBER_PICTURE[item.text.toLowerCase()] ?? 'th'
+  const title = single ? `Word of the day · ${level.stop}` : `${level.stop} · ${level.name}`
 
   return (
-    <div className="flex min-h-dvh flex-col gap-2.5 px-3.5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(14px,env(safe-area-inset-bottom))]">
+    <div className="relative flex min-h-dvh flex-col gap-2.5 px-3.5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(14px,env(safe-area-inset-bottom))]">
+      {toast && (
+        <div role="status" className="toast-in fixed inset-x-0 top-0 z-20 mx-auto flex max-w-[480px] items-center gap-3 bg-kite px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 text-[#2E1A00] shadow-lg">
+          <Award size={28} aria-hidden="true" />
+          <p className="text-lg font-extrabold">{toast}</p>
+        </div>
+      )}
+
       {/* Header: back, level progress, combo */}
       <header className="flex items-center gap-2.5">
-        <Link to={`/learn/${level.id}`} aria-label="Back to how to say it" className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-white text-teal-deep">
+        <Link to={single ? '/' : `/learn/${level.id}`} aria-label="Back" className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-white text-teal-deep">
           <ChevronLeft size={24} strokeWidth={2.6} aria-hidden="true" />
         </Link>
-        <div className="flex-1">
-          <p className="text-sm font-bold text-soft">{level.stop} · {level.name}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-soft">{title}</p>
           <div className="mt-1 flex gap-1" role="progressbar" aria-label="Words in this round" aria-valuenow={index} aria-valuemax={items.length}>
             {items.map((it, i) => (
               <div
@@ -248,13 +373,13 @@ export function Practice() {
             ))}
           </div>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${combo > 1 ? 'bg-wau text-white pop-in' : 'bg-white text-soft'}`} key={combo}>
+        <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${combo > 1 ? 'pop-in bg-wau text-white' : 'bg-white text-soft'}`} key={combo}>
           x{combo} combo
         </span>
       </header>
 
       {/* Mirror + Do this */}
-      <div className="grid min-h-[200px] max-h-[320px] flex-1 grid-cols-2 gap-2.5">
+      <div className="grid max-h-[320px] min-h-[200px] flex-1 grid-cols-2 gap-2.5">
         <CameraMirror className="h-full min-h-[200px]" />
         <figure className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-[22px] border-[3px] border-go bg-white p-1.5">
           <figcaption className="text-xs font-extrabold text-go-dark">DO THIS</figcaption>
@@ -296,7 +421,7 @@ export function Practice() {
           <p className={`text-lg font-extrabold leading-tight ${toneClass}`}>{message.title}</p>
           <p className="mt-0.5 text-[13px] leading-snug text-[#FFD9A0]">{message.detail}</p>
         </div>
-        <MiniTank percent={progress.wind} />
+        <MiniTank percent={isCurrentStop ? progress.wind : 0} />
       </section>
 
       {/* Today's results */}
@@ -316,14 +441,22 @@ export function Practice() {
 
       {/* Main controls */}
       <div className="flex items-center justify-between gap-2.5">
-        <Link
-          to={`/show-me/${level.id}/${encodeURIComponent(item.text)}`}
-          className={`flex h-[54px] flex-1 items-center justify-center rounded-[18px] border-2 bg-white text-[15px] font-bold no-underline ${feedback.kind === 'error' ? 'border-wau text-[#A3182B]' : 'border-[#9CC5BE] text-teal-ink'}`}
+        <button
+          onClick={() => { listener.current?.cancel(); setListening(false); setShowMe(true) }}
+          className={`flex h-[54px] flex-1 items-center justify-center rounded-[18px] border-2 bg-white text-[15px] font-bold ${feedback.kind === 'error' ? 'border-wau text-[#A3182B]' : 'border-[#9CC5BE] text-teal-ink'}`}
         >
           Show me
-        </Link>
+        </button>
 
-        {wordDone ? (
+        {tankFull ? (
+          <button
+            onClick={fly}
+            className="pop-in flex h-24 w-24 flex-col items-center justify-center rounded-full border-[7px] border-[#FFD9A0] bg-wau text-base font-extrabold text-white active:scale-95"
+          >
+            <Wind size={30} strokeWidth={2.6} aria-hidden="true" />
+            Fly!
+          </button>
+        ) : wordDone ? (
           <button
             onClick={nextWord}
             aria-label="Next word"

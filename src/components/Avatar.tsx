@@ -1,8 +1,10 @@
 // The pupil's avatar, drawn from simple SVG parts so every option combines.
 import type { AvatarLook } from '../lib/progress'
 
-export const SKIN_TONES = ['#F1C9A0', '#C98B5E', '#A0673F', '#6E4428']
-export const AVATAR_COLOURS = ['#E9758F', '#2F6FD6', '#3DBE8B', '#F6A13A', '#7A4FC9']
+export const SKIN_TONES = ['#F1C9A5', '#D9A06F', '#C98B5E', '#7A4A2E']
+export const AVATAR_COLOURS = ['#2F6FD6', '#E9758F', '#3DBE8B', '#7B3FB5', '#FFFFFF']
+export const SKIN_NAMES = ['Light', 'Tan', 'Brown', 'Dark brown']
+export const COLOUR_NAMES = ['Blue', 'Pink', 'Green', 'Purple', 'White']
 const UNIFORM = '#2F6FD6'
 const INK = '#2B1B10'
 
@@ -29,11 +31,21 @@ export function Avatar({ look, size = 60, background = true, title }: Props) {
       aria-hidden={title ? undefined : true}
     >
       {background && <circle cx="60" cy="60" r="60" fill="#FFE2B8" />}
+      {/* batik cape behind the body */}
+      {look.cape && (
+        <g>
+          <path d="M6 120 Q20 84 60 86 Q100 84 114 120z" fill="#7B3FB5" />
+          <g fill="#F6A13A">
+            <circle cx="22" cy="110" r="4" /><circle cx="98" cy="110" r="4" />
+            <circle cx="34" cy="98" r="3" /><circle cx="86" cy="98" r="3" />
+          </g>
+        </g>
+      )}
       {/* body / uniform */}
-      <path d="M14 120 Q60 82 106 120z" fill={shirt} />
+      <path d="M14 120 Q60 82 106 120z" fill={shirt} stroke={shirt === '#FFFFFF' ? '#CFE3DF' : 'none'} strokeWidth="2" />
       {/* tudung sits behind and around the face */}
       {look.head === 'tudung' && (
-        <path d="M28 64 Q28 22 60 22 Q92 22 92 64 Q92 100 60 106 Q28 100 28 64z" fill={colour} />
+        <path d="M28 64 Q28 22 60 22 Q92 22 92 64 Q92 100 60 106 Q28 100 28 64z" fill={colour} stroke={colour === '#FFFFFF' ? '#CFE3DF' : 'none'} strokeWidth="2" />
       )}
       {/* neck + face */}
       {look.head !== 'tudung' && <rect x="52" y="78" width="16" height="16" fill={skin} />}

@@ -12,12 +12,14 @@ interface Props {
   step?: 0 | 1 | 2 | 3
   width?: number
   label?: string
+  /** Show me mode: also draw the wrong (hidden-tip) tongue faded, with an arrow to the right place */
+  ghost?: boolean
 }
 
 const LINE = '#5E6A99'
 const TONGUE = '#E0607E'
 
-export function MouthSide({ variant, step = 0, width = 146, label }: Props) {
+export function MouthSide({ variant, step = 0, width = 146, label, ghost = false }: Props) {
   const tipOut = variant === 'th' || variant === 'dh'
   const voiced = variant === 'dh' || variant === 'd'
   const aria =
@@ -42,11 +44,22 @@ export function MouthSide({ variant, step = 0, width = 146, label }: Props) {
       {/* jaw and bottom lip */}
       <path d="M60 220 Q120 240 215 172 L245 175 Q250 182 240 188 L212 186" fill="none" stroke={LINE} strokeWidth="5" strokeLinejoin="round" />
 
+      {/* Show me: the pupil's wrong tongue position, faded */}
+      {ghost && tipOut && (
+        <path d="M80 200 Q130 150 190 118 Q206 112 208 120 Q206 128 192 132 Q140 160 95 210z" fill={TONGUE} opacity="0.3" strokeDasharray="5 4" stroke="#A3182B" strokeWidth="1.5" />
+      )}
       {/* tongue */}
       {tipOut ? (
         <path d="M80 200 Q140 160 205 140 Q236 136 238 144 Q236 150 205 150 Q150 165 95 210z" fill={TONGUE} />
       ) : (
         <path d="M80 200 Q130 150 190 118 Q206 112 208 120 Q206 128 192 132 Q140 160 95 210z" fill={TONGUE} />
+      )}
+      {/* Show me: arrow from the wrong place to the right place */}
+      {ghost && tipOut && (
+        <g stroke="#126B3E" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" className="ghost-arrow">
+          <path d="M196 112 Q224 100 232 128" strokeDasharray="6 5" />
+          <path d="M224 124 L232 134 L238 122" />
+        </g>
       )}
       {/* tongue tip glow for step 1 */}
       {step === 1 && (

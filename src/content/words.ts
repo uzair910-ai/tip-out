@@ -21,6 +21,8 @@ export interface Level {
   /** The trail stop this level unlocks on the kite journey */
   stop: string
   items: PracticeItem[]
+  /** Wind (percent) per correct try, if different from WIND_PER_CORRECT */
+  windPerCorrect?: number
 }
 
 /** The five stops on the kite trail across Malaysia, in order. */
@@ -67,6 +69,7 @@ export const LEVELS: Level[] = [
     id: 4,
     name: 'Sentence sprint',
     stop: 'Bukit',
+    windPerCorrect: 15, // sentences are harder, so each one adds more wind
     items: [
       t('Thank you, Mother.'),
       t('I think it is Thursday.'),
@@ -78,6 +81,7 @@ export const LEVELS: Level[] = [
     id: 5,
     name: 'Boss tongue twister',
     stop: 'Menara',
+    windPerCorrect: 25, // the boss twister: 4 good tries fill the tank
     items: [t('Three thin thieves thought a thousand thoughts.')],
   },
 ]
@@ -115,6 +119,23 @@ export const NUMBER_PICTURE: Record<string, string> = { three: '3' }
 
 /** How many words one practice round has (fewer if the level is shorter). */
 export const WORDS_PER_ROUND = 8
+
+/** Shortest round: short levels repeat their items to reach this. */
+export const MIN_ROUND = 4
+
+export function windFor(level: Level): number {
+  return level.windPerCorrect ?? WIND_PER_CORRECT
+}
+
+/** Finds a word or sentence in any level (used by Word of the day and the QR cube). */
+export function findItem(text: string): { level: Level; item: PracticeItem } | undefined {
+  const t = text.toLowerCase()
+  for (const level of LEVELS) {
+    const item = level.items.find((i) => i.text.toLowerCase() === t)
+    if (item) return { level, item }
+  }
+  return undefined
+}
 
 /** How many tries a pupil gets on one word before moving on gently. */
 export const TRIES_PER_WORD = 3

@@ -7,15 +7,20 @@ import { KiteTrail } from '../components/KiteTrail'
 import { ReadAloudButton } from '../components/ReadAloudButton'
 import { TokWauFace } from '../components/TokWau'
 import { WindTank } from '../components/WindTank'
-import { STOPS, WIND_PER_CORRECT, tipOfTheDay, wordOfTheDay } from '../content/words'
-import { levelNumber, useProgress } from '../lib/progress'
+import { WORD_OF_DAY_BONUS, WORD_OF_DAY_TIMES } from '../content/rewards'
+import { LEVELS, STOPS, tipOfTheDay, windFor, wordOfTheDay } from '../content/words'
+import { levelNumber, today, useProgress } from '../lib/progress'
 
 export function Home() {
   const { progress } = useProgress()
   const word = wordOfTheDay()
   const tip = tipOfTheDay()
-  const nextStop = STOPS[Math.min(progress.currentStop + 1, STOPS.length - 1)]
-  const wordsToGo = Math.max(0, Math.ceil((100 - progress.wind) / WIND_PER_CORRECT))
+  const journeyDone = progress.currentStop >= STOPS.length
+  const level = LEVELS[Math.min(progress.currentStop, LEVELS.length - 1)]
+  const nextStop = STOPS[progress.currentStop + 1] ?? 'the finish'
+  const wordsToGo = Math.max(0, Math.ceil((100 - progress.wind) / windFor(level)))
+  const wodCount = progress.wordOfDay.date === today() ? progress.wordOfDay.count : 0
+  const wodDone = progress.wordOfDay.date === today() && progress.wordOfDay.rewarded
   const questPct = Math.round((progress.quest.done / progress.quest.total) * 100)
 
   return (
@@ -48,17 +53,25 @@ export function Home() {
 
         {/* Wind tank card */}
         <section aria-label="Wind power" className="flex items-stretch gap-3.5 rounded-[22px] bg-teal-mid px-3.5 py-3">
-          <WindTank percent={progress.wind} />
+          <WindTank percent={journeyDone ? 100 : progress.wind} skin={progress.kiteSkin} />
           <div className="flex flex-1 flex-col gap-1">
             <p className="text-[13px] font-bold text-teal-pale">WIND POWER · KUASA ANGIN</p>
-            <p className="text-[40px] font-extrabold leading-none text-kite">{progress.wind}%</p>
-            <p className="text-[15px] leading-snug text-teal-light">
-              Every correct "th" adds wind. Full tank and your wau flies to{' '}
-              <b className="text-[#FFD9A0]">{nextStop}</b>!
-            </p>
-            <span className="mt-0.5 self-start rounded-full bg-teal-pale px-2 text-xs font-bold text-teal-ink">
-              {wordsToGo} {wordsToGo === 1 ? 'word' : 'words'} to go
-            </span>
+            <p className="text-[40px] font-extrabold leading-none text-kite">{journeyDone ? 100 : progress.wind}%</p>
+            {journeyDone ? (
+              <p className="text-[15px] leading-snug text-teal-light">
+                Your wau flew across Malaysia! Play any stop again to earn more stars and coins.
+              </p>
+            ) : (
+              <p className="text-[15px] leading-snug text-teal-light">
+                Every correct "th" adds wind. Full tank and your wau flies to{' '}
+                <b className="text-[#FFD9A0]">{nextStop}</b>!
+              </p>
+            )}
+            {!journeyDone && (
+              <span className="mt-0.5 self-start rounded-full bg-teal-pale px-2 text-xs font-bold text-teal-ink">
+                {progress.wind >= 100 ? 'Tank full: ready to fly!' : `${wordsToGo} ${wordsToGo === 1 ? 'word' : 'words'} to go`}
+              </span>
+            )}
             <Link
               to="/practise"
               className="mt-auto flex h-12 items-center justify-center rounded-[14px] bg-kite text-lg font-extrabold text-[#2E1A00] no-underline active:scale-[0.98] transition-transform"
@@ -105,7 +118,7 @@ export function Home() {
           <div className="mb-1.5 flex items-baseline justify-between">
             <h2 id="trail-title" className="text-lg font-extrabold">Kite trail across Malaysia</h2>
             <p className="text-[13px] font-bold text-soft">
-              Stop {progress.currentStop + 1} of {STOPS.length}
+              {journeyDone ? 'All stops done!' : `Stop ${progress.currentStop + 1} of ${STOPS.length}`}
             </p>
           </div>
           <KiteTrail stars={progress.stars} currentStop={progress.currentStop} />
@@ -116,8 +129,18 @@ export function Home() {
           <div className="flex-1">
             <p className="text-xs font-extrabold text-kite-deep">WORD OF THE DAY</p>
             <p className="text-[26px] font-extrabold leading-tight">{word}</p>
-            <p className="text-[13px] text-soft">Say it 3 times for 20 bonus coins</p>
+            <p className="text-[13px] text-soft">
+              {wodDone
+                ? `Done! +${WORD_OF_DAY_BONUS} bonus coins`
+                : `Say it ${WORD_OF_DAY_TIMES} times for ${WORD_OF_DAY_BONUS} bonus coins · ${wodCount}/${WORD_OF_DAY_TIMES}`}
+            </p>
           </div>
+          <Link
+            to={`/say/${encodeURIComponent(word)}`}
+            className="flex h-12 items-center rounded-full bg-kite px-3.5 text-[15px] font-extrabold text-[#2E1A00] no-underline active:scale-95"
+          >
+            Say it
+          </Link>
           <ReadAloudButton text={word} label={`Listen to ${word}`} size="lg" tone="deep" />
         </section>
 
