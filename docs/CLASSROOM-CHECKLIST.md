@@ -37,6 +37,8 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
 - [ ] **Me → Teacher dashboard → add class** (e.g. "4 Bestari").
 - [ ] Type the pupils' **first names or nicknames only**.
 - [ ] If you tried the **sample class**, remove it (bottom of its page) so it doesn't mix with real results.
+- [ ] **Using several tablets?** On the teacher device: **Save backup file**. On each tablet: **Load backup file → Add to this device**.
+  Now every device has the same class and pupils.
 
 > Results are saved **only on the device where they were entered**. Run the pre-test and post-test on the **same device**, in the same installed app.
 
@@ -46,7 +48,7 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
 - [ ] Dashboard → **Run pre-test**. Read the short instructions, then **Start**.
 - [ ] For each word: the pupil taps the mic and reads once. If you disagree with the app, tap **Correct** / **Not correct**.
 - [ ] Tap **Next pupil** until the whole class has done it (pre-test count = number of pupils).
-- [ ] **Back up:** dashboard → **Export → Test answers (CSV)**. Keep the file in Google Drive or email it to yourself.
+- [ ] **Back up:** dashboard → **Save backup file**. Keep the file in Google Drive or email it to yourself.
 
 ## 5. Practice weeks
 
@@ -56,6 +58,8 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
 - [ ] Try **Friend judge**: a classmate taps Correct / Try again.
 - [ ] Watch for the wind tank filling, **Fly!**, the celebration, and the new stop on Home.
 - [ ] Once a week: look at the dashboard's **Trickiest words** and **Project to class**.
+- [ ] Once a week: **Save backup file** on every device that pupils used.
+  - If pupils practise on tablets: on the teacher device, **Load backup file → Add to this device** for each tablet's file.
 
 ## 6. "What if…" checks (do once)
 
@@ -71,13 +75,14 @@ Do this on every phone or tablet the pupils will use, and on the teacher laptop.
 - [ ] Dashboard → **Run post-test** for every pupil.
 - [ ] Check the **Post-test** card: it shows the change for the pupils who did both tests.
 - [ ] **Export → Report (print or save PDF)**. Choose **Save as PDF**.
-- [ ] Export all 3 CSV files and keep them safe. They are your impact evidence.
+- [ ] Export all 3 CSV files and **Save backup file**. Keep them safe. They are your impact evidence.
 
 ## 8. Things to remember
 
 - The speech check recognises **whole words**, not single sounds. It is a helpful guide, not an exact score. You can always overrule it.
 - Speech checking needs the **internet** in Chrome. Everything else works offline.
-- **Never clear Chrome's site data** on the teacher device during the project. That deletes the results. Export the CSV files often.
+- **Never clear Chrome's site data** on the teacher device during the project. That deletes the results. Save a backup file often.
+- **New or broken device?** Open the app on the new device, then go to Teacher dashboard → **Load backup file → Replace everything here**.
 - No video or audio is ever recorded or uploaded.
 - **Updates:** when a new version is published, the app updates itself the next time it is opened with internet.
 

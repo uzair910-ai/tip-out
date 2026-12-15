@@ -65,6 +65,20 @@ Open **Me → Teacher dashboard** (or go to `#/teacher`). Use a laptop for the b
 **Load sample class** fills the dashboard with made-up pupils for trying it out. It is marked SAMPLE everywhere.
 **Clear all data** deletes everything on that device.
 
+### Backup file
+
+Results are saved only on the device where they were entered. On the dashboard:
+
+- **Save backup file** downloads one `.json` file with all classes, pupils, tests, practice tries and game progress.
+  Keep it in Google Drive or email it to yourself. The sidebar shows when the last backup was saved.
+- **Load backup file** shows what is inside the file, then offers:
+  - **Add to this device**: keeps everything already there and adds the backup. The same pupil or test is never
+    added twice. Use this to combine results from several tablets.
+  - **Replace everything here**: the device becomes exactly like the backup. Use this when moving to a new device.
+
+Several tablets? Create the class on the teacher device first, save a backup and **Add** it on each tablet, so
+every device knows the same pupils. Later, save a backup on each tablet and **Add** them all on the teacher device.
+
 Note: the browser speech check recognises whole words, not single sounds. It is a helpful guide, not a precise
 pronunciation score, and in Chrome it needs the internet.
 

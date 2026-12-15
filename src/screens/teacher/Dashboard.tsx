@@ -14,6 +14,7 @@ import { addSampleClass } from '../../lib/sample'
 import { latestTest, useSchool, type Pupil, type TestKind } from '../../lib/school'
 import { HELP_THRESHOLD, pct, points } from '../../lib/stats'
 import { useClassSummary } from '../../lib/useClassSummary'
+import { BackupPanel } from './BackupPanel'
 
 /** The first pupil in the class who has not done this test yet (or the first pupil). */
 export function nextPupilFor(kind: TestKind, pupils: Pupil[], tests: ReturnType<typeof useSchool>['school']['tests'], after?: string) {
@@ -105,6 +106,7 @@ function Sidebar({ classId }: { classId?: string }) {
         <Link to="/print" className="flex h-11 items-center gap-2 rounded-xl bg-teal-mid px-3 font-bold text-white no-underline">
           <Printer size={18} aria-hidden="true" /> Print cube faces (QR)
         </Link>
+        <BackupPanel />
         {confirmClear ? (
           <div className="rounded-xl bg-[#5B1520] p-2.5 text-sm">
             <p className="font-bold">Delete every class, pupil, test and practice result on this device? This cannot be undone.</p>
@@ -160,6 +162,8 @@ function EmptyState() {
       >
         <Sparkles size={20} aria-hidden="true" /> Load sample class
       </button>
+      <p className="mt-2 text-sm text-soft">Moving from another device? Load its backup file:</p>
+      <BackupPanel tone="light" />
     </section>
   )
 }
